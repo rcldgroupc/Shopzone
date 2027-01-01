@@ -70,8 +70,11 @@
   <a href="account.html"><span class="nav-ic">👤</span>Account</a>
 </nav>
 
+<!-- JavaScript ফাইল লিংক (সঠিক সিরিয়াল) -->
 <script src="data.js"></script>
+<script src="catalog.js"></script>
 <script src="media.js"></script>
+<script src="enhancements.js"></script>
 
 <script>
   const params = new URLSearchParams(window.location.search);
@@ -91,7 +94,7 @@
     document.getElementById("productDetail").innerHTML = `
       <div class="detail-visual" id="visualBox" style="background:${selectedVariant.bg}">
         <span class="discount-tag">${product.badge}</span>
-        <span>${product.image}</span>
+        <div style="width:100%;display:flex;justify-content:center;">${product.image}</div>
         <span class="muted" style="font-size:13px;margin-top:10px;" id="variantLabel">${selectedVariant.name}</span>
       </div>
 
@@ -204,7 +207,14 @@
           <span class="muted">${r.date}</span>
         </div>
         <span class="rating-pill" style="margin-bottom:6px;">${r.rating} ★</span>
-        <p style="font-size:14px;">${escapeHtml(r.comment)}</p>
+        <p style="font-size:14px;margin-bottom:8px;">${escapeHtml(r.comment)}</p>
+        ${r.images && r.images.length ? `
+          <div class="review-photos">
+            ${r.images.map(imgUrl => `
+              <img src="${imgUrl}" alt="Review photo" onclick="openReviewImage('${imgUrl}')" loading="lazy">
+            `).join("")}
+          </div>
+        ` : ""}
       </div>
     `).join("");
   }
