@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - ShopZone Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <a href="cart.html" class="logo">← Secure <span>Checkout</span></a>
+  </div>
+</header>
+
+<main class="container" id="checkoutMain"></main>
+
+<script src="data.js"></script>
+<script src="media.js"></script>
+
+<script>
+  let selectedPayment = "Cash on Delivery";
+
+  function selectPayment(method, el) {
+    selectedPayment = method;
+    document.querySelectorAll(".pay-option").forEach(o => o.classList.remove("selected"));
+    el.classList.add("selected");
+  }
+
+  function renderCheckout() {
+    const cart = getCart();
+    const main = document.getElementById("checkoutMain");
+
+    if (cart.length === 0) {
+      main.innerHTML = `
+        <div class="empty-box">
+          <div class="emoji">📦</div>
+          <h2>No Items to Checkout</h2>
+          <p class="muted" style="margin:8px 0 16px;">Your cart is empty.</p>
+          <a href="index.html" class="btn btn-primary">Go to Store</a>
+        </div>
+      `;
+      return;
+    }
+
+    const t = calculateCartTotals();
+    const user = getUser() || {};
+
+    main.innerHTML = `
+      <form id="checkoutForm" class="two-col">
+        <div class="panel">
+          <h2 style="font-size:18px;margin-bottom:14px;color:var(--primary);">1. Delivery Address</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="addrName" required value="${escapeHtml(user.name || '')}" placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+              <label>Mobile Number *</label>
+              <input type="tel" id="addrPhone" required pattern="[0-9]{10}" value="${escapeHtml(user.phone || '')}" placeholder="10-digit mobile">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>House No, Street, Area *</label>
+            <textarea id="addrStreet" rows="2" required placeholder="Full delivery address"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>City *</label>
+              <input type="text" id="addrCity" required placeholder="e.g. Kolkata">
+            </div>
+            <div class="form-group">
+              <label>Pincode *</label>
+              <input type="text" id="addrPin" required pattern="[0-9]{6}" placeholder="6-digit pincode">
+            </div>
+          </div>
+
+          <h2 style="font-size:18px;margin:20px 0 12px;color:var(--primary);">2. Payment Method (Demo)</h2>
+          <div class="pay-option selected" onclick="selectPayment('Cash on Delivery', this)">
+            <span>💵</span> <div><strong>Cash on Delivery (COD)</strong><p class="muted">Pay when your order arrives</p></div>
+          </div>
+          <div class="pay-option" onclick="selectPayment('UPI (GPay / PhonePe)', this)">
+            <span>📱</span> <div><strong>UPI (GPay / PhonePe / Paytm)</strong><p class="muted">Instant demo payment</p></div>
+          </div>
+          <div class="pay-option" onclick="selectPayment('Credit / Debit Card', this)">
+            <span>💳</span> <div><strong>Credit / Debit Card</strong><p class="muted">Visa, Mastercard, RuPay</p></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:18px;margin-bottom:14px;color:var(--primary);">Order Summary (${t.itemCount} items)</h2>
+          <div style="margin-bottom:12px;">
+            ${cart.map(item => {
+              const p = getProductById(item.id);
+              return `<div class="summary-row">
+                <span>${p.image} ${p.name} × ${item.qty}</span>
+                <b>${formatINR(p.price * item.qty)}</b>
+              </div>`;
+            }).join("")}
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
+          <div class="summary-row"><span>Subtotal</span><span>${formatINR(t.subtotal)}</span></div>
+          ${t.couponDiscount > 0 ? `<div class="summary-row" style="color:var(--success);"><span>Coupon (${t.couponCode})</span><span>− ${formatINR(t.couponDiscount)}</span></div>` : ""}
+          <div class="summary-row"><span>Delivery</span><span>${t.delivery === 0 ? "FREE" : formatINR(t.delivery)}</span></div>
+          <div class="summary-row summary-total"><span>Payable Amount</span><span>${formatINR(t.grandTotal)}</span></div>
+
+          <button type="submit" class="btn btn-accent btn-full" style="margin-top:16px;">
+            Place Order (${formatINR(t.grandTotal)})
+          </button>
+        </div>
+      </form>
+    `;
+
+    document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const orderId = "SZ" + Math.floor(100000 + Math.random() * 900000);
+      const newOrder = {
+        id: orderId,
+        date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        status: "Confirmed",
+        payment: selectedPayment,
+        total: t.grandTotal,
+        address: `${document.getElementById("addrName").value}, ${document.getElementById("addrStreet").value}, ${document.getElementById("addrCity").value} - ${document.getElementById("addrPin").value} (Ph: ${document.getElementById("addrPhone").value})`,
+        items: cart.map(item => {
+          const p = getProductById(item.id);
+          return { id: p.id, name: p.name, image: p.image, variant: item.variant, qty: item.qty, price: p.price };
+        })
+      };
+
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      saveCart([]);
+      saveAppliedCoupon("");
+
+      main.innerHTML = `
+        <div class="empty-box" style="max-width:520px;margin:20px auto;">
+          <div class="emoji">🎉</div>
+          <h2 style="color:var(--success);">Order Placed Successfully!</h2>
+          <p style="margin:10px 0;">Order ID: <b>#${orderId}</b></p>
+          <p class="muted" style="margin-bottom:20px;">Payment: ${selectedPayment} | Amount: <b>${formatINR(newOrder.total)}</b></p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="account.html" class="btn btn-primary">Track My Orders</a>
+            <a href="index.html" class="btn btn-outline">Continue Shopping</a>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  renderCheckout();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopZone Pro - Online Shopping</title>
+
+  <!-- ১. CSS ফাইল লিংক -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- হেডার ও পেজ লিংক -->
+<header class="header">
+  <div class="header-top">
+    <a href="index.html" class="logo">🛍️ Shop<span>Zone</span></a>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search phones, laptops, shoes...">
+      <button onclick="renderHomeProducts()">🔍</button>
+    </div>
+    <div class="header-actions">
+      <a href="wishlist.html" class="icon-btn hide-sm">❤️ <span class="badge wish-badge">0</span></a>
+      <a href="account.html" class="icon-btn hide-sm">👤 Account</a>
+      <a href="cart.html" class="icon-btn">🛒 <span class="badge cart-badge">0</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ২. সমস্ত পেজের ডাইরেক্ট লিংক বার (Navbar) -->
+<nav style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 4%; overflow-x:auto;">
+  <div style="max-width:1200px; margin:0 auto; display:flex; gap:18px; align-items:center; white-space:nowrap; font-size:14px; font-weight:700; color:#133b72;">
+    <a href="index.html" style="color:#2563eb;">🏠 Home</a>
+    <a href="#catalog">📦 Products</a>
+    <a href="wishlist.html">❤️ Wishlist</a>
+    <a href="cart.html">🛒 Cart</a>
+    <a href="checkout.html">💳 Checkout</a>
+    <a href="account.html">👤 Account & Orders</a>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <span class="hero-tag">⚡ GRAND FESTIVE SALE</span>
+      <h1>Smart Shopping,<br>Delivered Fast.</h1>
+      <p>Up to 50% off on Electronics, Fashion & Daily Essentials.</p>
+      <a href="#catalog" class="btn btn-accent">Explore Deals →</a>
+    </div>
+    <div class="hero-emoji">🛍️</div>
+  </section>
+
+  <div class="promo-strip">
+    <span>🎟️ Use code <b>SHOP10</b> for 10% OFF or <b>FIRST200</b> for ₹200 OFF</span>
+    <span>🚚 Free Delivery above ₹999</span>
+  </div>
+
+  <section id="catalog">
+    <div class="filter-bar">
+      <div class="category-pills" id="categoryPills">
+        <button class="cat-pill active" onclick="setCategory('All', this)">All</button>
+        <button class="cat-pill" onclick="setCategory('Electronics', this)">📱 Electronics</button>
+        <button class="cat-pill" onclick="setCategory('Fashion', this)">👕 Fashion</button>
+        <button class="cat-pill" onclick="setCategory('Accessories', this)">⌚ Accessories</button>
+        <button class="cat-pill" onclick="setCategory('Home', this)">🏠 Home</button>
+      </div>
+
+      <select id="sortSelect" class="sort-select" onchange="renderHomeProducts()">
+        <option value="featured">Sort: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+
+    <div class="section-head">
+      <h2 id="catalogTitle">Featured Products</h2>
+      <span class="muted" id="resultCount"></span>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+</main>
+
+<!-- ৩. ফুটার কুইক লিংকস -->
+<footer style="background:#133b72; color:#ffffff; padding:26px 4%; margin-top:30px; text-align:center;">
+  <div style="max-width:1200px; margin:0 auto;">
+    <h3 style="margin-bottom:10px;">🛍️ ShopZone Pro</h3>
+    <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap; font-size:13px; color:#dbeafe; margin-bottom:12px;">
+      <a href="index.html">Home</a>
+      <a href="wishlist.html">Wishlist</a>
+      <a href="cart.html">Cart</a>
+      <a href="checkout.html">Checkout</a>
+      <a href="account.html">My Account</a>
+    </div>
+    <p style="font-size:12px; color:#93c5fd;">© 2026 ShopZone Pro. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ৪. মোবাইল বটম নেভিগেশন লিংক -->
+<nav class="bottom-nav">
+  <a href="index.html" class="active"><span class="nav-ic">🏠</span>Home</a>
+  <a href="wishlist.html"><span class="nav-ic">❤️</span>Wishlist<span class="mini-badge wish-badge">0</span></a>
+  <a href="cart.html"><span class="nav-ic">🛒</span>Cart<span class="mini-badge cart-badge">0</span></a>
+  <a href="account.html"><span class="nav-ic">👤</span>Account</a>
+</nav>
+
+<!-- ৫. JavaScript ফাইল লিংক (সঠিক সিরিয়াল) -->
+<script src="data.js"></script>
+<script src="media.js"></script>
+
+<script>
+  let activeCategory = "All";
+
+  function setCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("catalogTitle").textContent = cat === "All" ? "Featured Products" : cat;
+    renderHomeProducts();
+  }
+
+  function handleWishClick(id, e) {
+    e.stopPropagation();
+    const added = toggleWishlist(id);
+    e.currentTarget.textContent = added ? "❤️" : "🤍";
+  }
+
+  function renderHomeProducts() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const sortBy = document.getElementById("sortSelect").value;
+    const wishlist = getWishlist();
+
+    let list = PRODUCTS.filter(p => {
+      const matchCat = activeCategory === "All" || p.category === activeCategory;
+      const matchSearch =
+        p.name.toLowerCase().includes(query) ||
+        p.brand.toLowerCase().includes(query) ||
+        p.category.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+
+    if (sortBy === "low") list.sort((a, b) => a.price - b.price);
+    if (sortBy === "high") list.sort((a, b) => b.price - a.price);
+    if (sortBy === "rating") list.sort((a, b) => b.rating - a.rating);
+
+    document.getElementById("resultCount").textContent = list.length + " items";
+    const grid = document.getElementById("productGrid");
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1">
+        <div class="emoji">🔍</div>
+        <h3>No products found</h3>
+        <p class="muted">Try searching with another keyword or category.</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(p => {
+      const off = calcDiscount(p.price, p.mrp);
+      const isWished = wishlist.includes(p.id);
+      return `
+        <div class="product-card">
+          <span class="discount-tag">${off}% OFF</span>
+          <button class="wish-icon" onclick="handleWishClick(${p.id}, event)">${isWished ? "❤️" : "🤍"}</button>
+          <a href="product.html?id=${p.id}" class="product-thumb" style="background:${p.bg}">
+            ${p.image}
+          </a>
+          <div class="product-body">
+            <span class="brand-label">${p.brand}</span>
+            <a href="product.html?id=${p.id}" class="product-title">${p.name}</a>
+            <span class="rating-pill">${p.rating} ★</span>
+            <div class="price-row">
+              <span class="price-now">${formatINR(p.price)}</span>
+              <span class="price-mrp">${formatINR(p.mrp)}</span>
+            </div>
+            <div class="card-actions">
+              <a href="product.html?id=${p.id}" class="btn btn-outline" style="padding:9px 10px;font-size:12px;">Details</a>
+              <button class="btn btn-primary" style="flex:1;padding:9px 10px;font-size:12px;" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("searchInput").addEventListener("input", renderHomeProducts);
+  renderHomeProducts();
+</script>
+</body>
+</html>

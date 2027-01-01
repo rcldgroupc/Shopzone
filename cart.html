@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart - ShopZone Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <a href="index.html" class="logo">← My <span>Cart</span></a>
+    <a href="index.html" class="icon-btn">Continue Shopping</a>
+  </div>
+</header>
+
+<main class="container" id="cartContainer"></main>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span class="nav-ic">🏠</span>Home</a>
+  <a href="wishlist.html"><span class="nav-ic">❤️</span>Wishlist<span class="mini-badge wish-badge">0</span></a>
+  <a href="cart.html" class="active"><span class="nav-ic">🛒</span>Cart<span class="mini-badge cart-badge">0</span></a>
+  <a href="account.html"><span class="nav-ic">👤</span>Account</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="media.js"></script>
+
+<script>
+  function updateQty(index, delta) {
+    const cart = getCart();
+    if (!cart[index]) return;
+    cart[index].qty += delta;
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    saveCart(cart);
+    renderCart();
+  }
+
+  function removeCartItem(index) {
+    const cart = getCart();
+    cart.splice(index, 1);
+    saveCart(cart);
+    showToast("🗑️ Item removed from cart");
+    renderCart();
+  }
+
+  function moveToWishlist(index) {
+    const cart = getCart();
+    const item = cart[index];
+    if (!item) return;
+    const list = getWishlist();
+    if (!list.includes(item.id)) {
+      list.push(item.id);
+      saveWishlist(list);
+    }
+    cart.splice(index, 1);
+    saveCart(cart);
+    showToast("❤️ Moved to Wishlist");
+    renderCart();
+  }
+
+  function applyCoupon() {
+    const code = document.getElementById("couponInput").value.trim().toUpperCase();
+    const totals = calculateCartTotals();
+    if (!COUPONS[code]) {
+      showToast("❌ Invalid coupon code!");
+      return;
+    }
+    if (totals.subtotal < COUPONS[code].minOrder) {
+      showToast("❌ Minimum order " + formatINR(COUPONS[code].minOrder) + " required");
+      return;
+    }
+    saveAppliedCoupon(code);
+    showToast("🎉 Coupon " + code + " applied!");
+    renderCart();
+  }
+
+  function removeCoupon() {
+    saveAppliedCoupon("");
+    showToast("Coupon removed");
+    renderCart();
+  }
+
+  function renderCart() {
+    const cart = getCart();
+    const container = document.getElementById("cartContainer");
+
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="empty-box">
+          <div class="emoji">🛒</div>
+          <h2>Your Cart is Empty</h2>
+          <p class="muted" style="margin:8px 0 18px;">Add some awesome products to get started.</p>
+          <a href="index.html" class="btn btn-primary">Shop Now</a>
+        </div>
+      `;
+      return;
+    }
+
+    const t = calculateCartTotals();
+
+    container.innerHTML = `
+      <div class="two-col">
+        <div class="panel">
+          <div class="section-head">
+            <h2>Shopping Cart (${t.itemCount} items)</h2>
+          </div>
+          ${cart.map((item, idx) => {
+            const p = getProductById(item.id);
+            return `
+              <div class="cart-row">
+                <a href="product.html?id=${p.id}" class="cart-thumb" style="background:${p.bg}">${p.image}</a>
+                <div style="flex:1;">
+                  <a href="product.html?id=${p.id}" style="font-weight:700;font-size:15px;">${p.name}</a>
+                  <p class="muted">Variant: ${escapeHtml(item.variant)}</p>
+                  <div class="price-row" style="margin:4px 0;">
+                    <span class="price-now">${formatINR(p.price * item.qty)}</span>
+                    <span class="price-mrp">${formatINR(p.mrp * item.qty)}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div class="qty-box">
+                      <button onclick="updateQty(${idx}, -1)">−</button>
+                      <span>${item.qty}</span>
+                      <button onclick="updateQty(${idx}, 1)">+</button>
+                    </div>
+                    <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="moveToWishlist(${idx})">❤️ Save</button>
+                    <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" onclick="removeCartItem(${idx})">Remove</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:18px;margin-bottom:14px;color:var(--primary);">Price Details</h2>
+
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" id="couponInput" placeholder="Coupon (SHOP10 / FIRST200)" value="${t.couponCode}"
+              style="flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;text-transform:uppercase;">
+            ${t.couponCode
+              ? `<button class="btn btn-danger" onclick="removeCoupon()">Remove</button>`
+              : `<button class="btn btn-outline" onclick="applyCoupon()">Apply</button>`}
+          </div>
+
+          <div class="summary-row"><span>Total MRP</span><span>${formatINR(t.mrpTotal)}</span></div>
+          <div class="summary-row" style="color:var(--success);"><span>Product Discount</span><span>− ${formatINR(t.productDiscount)}</span></div>
+          ${t.couponDiscount > 0
+            ? `<div class="summary-row" style="color:var(--success);"><span>Coupon (${t.couponCode})</span><span>− ${formatINR(t.couponDiscount)}</span></div>`
+            : ""}
+          <div class="summary-row">
+            <span>Delivery Charges</span>
+            <span>${t.delivery === 0 ? '<b style="color:var(--success)">FREE</b>' : formatINR(t.delivery)}</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total Amount</span>
+            <span>${formatINR(t.grandTotal)}</span>
+          </div>
+
+          <p style="color:var(--success);font-size:13px;font-weight:600;margin:10px 0 16px;">
+            🎉 You will save ${formatINR(t.productDiscount + t.couponDiscount)} on this order!
+          </p>
+
+          <a href="checkout.html" class="btn btn-accent btn-full">Proceed to Checkout →</a>
+        </div>
+      </div>
+    `;
+  }
+
+  renderCart();
+</script>
+</body>
+</html>

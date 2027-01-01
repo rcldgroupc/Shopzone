@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - ShopZone Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <a href="index.html" class="logo">← Shop<span>Zone</span></a>
+    <div class="header-actions">
+      <a href="wishlist.html" class="icon-btn">❤️ <span class="badge wish-badge">0</span></a>
+      <a href="cart.html" class="icon-btn">🛒 <span class="badge cart-badge">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="detail-layout" id="productDetail"></div>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>Customer Reviews (<span id="revCount">0</span>)</h2>
+    </div>
+    <div id="reviewsList"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+    <h3 style="margin-bottom:10px;font-size:16px;">Write a Review</h3>
+    <form id="reviewForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="revName" required placeholder="e.g. Amit Roy">
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <select id="revRating">
+            <option value="5">5 ★ - Excellent</option>
+            <option value="4">4 ★ - Good</option>
+            <option value="3">3 ★ - Average</option>
+            <option value="2">2 ★ - Poor</option>
+            <option value="1">1 ★ - Very Bad</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Review</label>
+        <textarea id="revComment" rows="2" required placeholder="Share your experience with this product..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Submit Review</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Similar Products</h2>
+    </div>
+    <div class="product-grid" id="relatedGrid"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span class="nav-ic">🏠</span>Home</a>
+  <a href="wishlist.html"><span class="nav-ic">❤️</span>Wishlist<span class="mini-badge wish-badge">0</span></a>
+  <a href="cart.html"><span class="nav-ic">🛒</span>Cart<span class="mini-badge cart-badge">0</span></a>
+  <a href="account.html"><span class="nav-ic">👤</span>Account</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="media.js"></script>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const product = getProductById(params.get("id") || 1);
+  let selectedVariant = product.variants[0];
+  let selectedQty = 1;
+
+  document.title = product.name + " - ShopZone Pro";
+
+  function renderProductPage() {
+    const off = calcDiscount(product.price, product.mrp);
+    const isWished = getWishlist().includes(product.id);
+
+    document.getElementById("breadcrumb").innerHTML =
+      `<a href="index.html">Home</a> / ${product.category} / <span>${product.name}</span>`;
+
+    document.getElementById("productDetail").innerHTML = `
+      <div class="detail-visual" id="visualBox" style="background:${selectedVariant.bg}">
+        <span class="discount-tag">${product.badge}</span>
+        <span>${product.image}</span>
+        <span class="muted" style="font-size:13px;margin-top:10px;" id="variantLabel">${selectedVariant.name}</span>
+      </div>
+
+      <div>
+        <span class="brand-label">${product.brand}</span>
+        <h1 style="font-size:22px;margin:4px 0 8px;">${product.name}</h1>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span class="rating-pill">${product.rating} ★</span>
+          <span class="muted">${product.reviewsCount} ratings & reviews</span>
+          <span style="color:var(--success);font-size:13px;font-weight:700;">● In Stock (${product.stock})</span>
+        </div>
+
+        <div class="price-row">
+          <span class="price-now" style="font-size:26px;">${formatINR(product.price)}</span>
+          <span class="price-mrp" style="font-size:15px;">${formatINR(product.mrp)}</span>
+          <span style="color:var(--success);font-weight:800;font-size:14px;">${off}% off</span>
+        </div>
+        <p class="muted" style="margin-bottom:14px;">Inclusive of all taxes. Free delivery on orders above ₹999.</p>
+
+        <p style="font-size:14px;margin-bottom:14px;">${product.description}</p>
+
+        <strong style="font-size:13px;">Select Variant:</strong>
+        <div class="variant-row">
+          ${product.variants.map((v, i) => `
+            <button class="variant-btn ${i === 0 ? 'active' : ''}" onclick="selectVariant(${i}, this)">
+              ${v.name}
+            </button>
+          `).join("")}
+        </div>
+
+        <strong style="font-size:13px;">Check Delivery Availability:</strong>
+        <div class="pincode-box">
+          <input type="text" id="pinInput" maxlength="6" placeholder="Enter 6-digit Pincode">
+          <button class="btn btn-outline" onclick="checkPincode()">Check</button>
+        </div>
+        <div id="pinMsg" style="font-size:13px;margin-bottom:14px;"></div>
+
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <strong style="font-size:13px;">Quantity:</strong>
+          <div class="qty-box" style="margin-top:0;">
+            <button onclick="changeDetailQty(-1)">−</button>
+            <span id="detailQty">1</span>
+            <button onclick="changeDetailQty(1)">+</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="addToCart(${product.id}, selectedQty, selectedVariant.name)">
+            🛒 Add to Cart
+          </button>
+          <button class="btn btn-accent" style="flex:1;" onclick="buyNow()">
+            ⚡ Buy Now
+          </button>
+          <button class="btn btn-outline" id="detailWishBtn" onclick="toggleDetailWish()">
+            ${isWished ? "❤️ Saved" : "🤍 Wishlist"}
+          </button>
+        </div>
+
+        <strong style="font-size:14px;">Highlights & Specifications:</strong>
+        <ul class="specs-list">
+          ${product.specs.map(s => `<li>${s}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+  }
+
+  function selectVariant(index, btn) {
+    selectedVariant = product.variants[index];
+    document.querySelectorAll(".variant-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("visualBox").style.background = selectedVariant.bg;
+    document.getElementById("variantLabel").textContent = selectedVariant.name;
+  }
+
+  function changeDetailQty(delta) {
+    selectedQty = Math.max(1, Math.min(10, selectedQty + delta));
+    document.getElementById("detailQty").textContent = selectedQty;
+  }
+
+  function checkPincode() {
+    const pin = document.getElementById("pinInput").value.trim();
+    const msg = document.getElementById("pinMsg");
+    if (!/^\d{6}$/.test(pin)) {
+      msg.innerHTML = `<span style="color:var(--danger);font-weight:600;">❌ Please enter a valid 6-digit pincode.</span>`;
+      return;
+    }
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    const deliveryDate = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    msg.innerHTML = `<span style="color:var(--success);font-weight:600;">✅ Delivery available to ${pin} by ${deliveryDate} | Cash on Delivery available</span>`;
+  }
+
+  function toggleDetailWish() {
+    const added = toggleWishlist(product.id);
+    document.getElementById("detailWishBtn").textContent = added ? "❤️ Saved" : "🤍 Wishlist";
+  }
+
+  function buyNow() {
+    addToCart(product.id, selectedQty, selectedVariant.name, false);
+    window.location.href = "checkout.html";
+  }
+
+  function renderReviews() {
+    const list = getProductReviews(product.id);
+    document.getElementById("revCount").textContent = list.length;
+    document.getElementById("reviewsList").innerHTML = list.map(r => `
+      <div class="review-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong>${escapeHtml(r.user)}</strong>
+          <span class="muted">${r.date}</span>
+        </div>
+        <span class="rating-pill" style="margin-bottom:6px;">${r.rating} ★</span>
+        <p style="font-size:14px;">${escapeHtml(r.comment)}</p>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("reviewForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const name = document.getElementById("revName").value;
+    const rating = document.getElementById("revRating").value;
+    const comment = document.getElementById("revComment").value;
+    addProductReview(product.id, name, rating, comment);
+    this.reset();
+    renderReviews();
+    showToast("✅ Review submitted!");
+  });
+
+  function renderRelated() {
+    const related = PRODUCTS.filter(p => p.id !== product.id).slice(0, 4);
+    document.getElementById("relatedGrid").innerHTML = related.map(p => `
+      <div class="product-card">
+        <a href="product.html?id=${p.id}" class="product-thumb" style="background:${p.bg}">${p.image}</a>
+        <div class="product-body">
+          <span class="brand-label">${p.brand}</span>
+          <a href="product.html?id=${p.id}" class="product-title">${p.name}</a>
+          <div class="price-row">
+            <span class="price-now">${formatINR(p.price)}</span>
+            <span class="price-mrp">${formatINR(p.mrp)}</span>
+          </div>
+          <a href="product.html?id=${p.id}" class="btn btn-outline btn-full">View Details</a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  const loggedUser = getUser();
+  if (loggedUser) document.getElementById("revName").value = loggedUser.name;
+
+  renderProductPage();
+  renderReviews();
+  renderRelated();
+</script>
+</body>
+</html>
