@@ -399,3 +399,237 @@ function initLuckyCouponBar() {
     showToast("🎁 Coupon 'SHOP10' copied! Use it in Cart.");
   };
 }
+/* =========================================================
+   NEW PRO FEATURES: HERO CAROUSEL + ADDRESS BOOK + PWA
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  initHeroCarousel();
+  initAddressBookAccount();
+  initAddressBookCheckout();
+  initPWA();
+});
+
+/* ১. Hero Banner Carousel (index.html) */
+function initHeroCarousel() {
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+
+  const slides = [
+    {
+      tag: "⚡ GRAND FESTIVE SALE",
+      title: "Smart Shopping,<br>Delivered Fast.",
+      desc: "Up to 50% off on Electronics, Fashion & Daily Essentials.",
+      btn: "Explore Deals →",
+      link: "#catalog",
+      emoji: "🛍️",
+      bg: "linear-gradient(135deg, #133b72 0%, #2563eb 100%)"
+    },
+    {
+      tag: "🎧 TECH & GAMING FEST",
+      title: "Upgrade Your Gear,<br>Save Big Today.",
+      desc: "Top Smartphones, Laptops & RGB Gaming Accessories.",
+      btn: "Shop Electronics →",
+      link: "search.html?q=Electronics",
+      emoji: "🎮",
+      bg: "linear-gradient(135deg, #312e81 0%, #7c3aed 100%)"
+    },
+    {
+      tag: "👟 FASHION & FOOTWEAR",
+      title: "Fresh Styles For<br>Every Season.",
+      desc: "Use code SHOP10 for instant 10% OFF on your order.",
+      btn: "Shop Fashion →",
+      link: "search.html?q=Fashion",
+      emoji: "👟",
+      bg: "linear-gradient(135deg, #065f46 0%, #10b981 100%)"
+    }
+  ];
+
+  let idx = 0;
+  hero.classList.add("hero-carousel");
+
+  const renderSlide = () => {
+    const s = slides[idx];
+    hero.style.background = s.bg;
+    hero.innerHTML = `
+      <div class="hero-slide-content">
+        <span class="hero-tag">${s.tag}</span>
+        <h1>${s.title}</h1>
+        <p>${s.desc}</p>
+        <a href="${s.link}" class="btn btn-accent">${s.btn}</a>
+      </div>
+      <div class="hero-emoji">${s.emoji}</div>
+      <button class="carousel-btn prev" aria-label="Previous">‹</button>
+      <button class="carousel-btn next" aria-label="Next">›</button>
+      <div class="carousel-dots">
+        ${slides.map((_, i) => `<span class="dot ${i === idx ? "active" : ""}" data-i="${i}"></span>`).join("")}
+      </div>
+    `;
+
+    hero.querySelector(".prev").onclick = () => { idx = (idx - 1 + slides.length) % slides.length; renderSlide(); };
+    hero.querySelector(".next").onclick = () => { idx = (idx + 1) % slides.length; renderSlide(); };
+    hero.querySelectorAll(".dot").forEach(d => {
+      d.onclick = () => { idx = Number(d.dataset.i); renderSlide(); };
+    });
+  };
+
+  renderSlide();
+  setInterval(() => {
+    idx = (idx + 1) % slides.length;
+    renderSlide();
+  }, 4500);
+}
+
+/* ২. Saved Address Book Helper */
+function getSavedAddresses() {
+  try { return JSON.parse(localStorage.getItem("sz_addresses") || "[]"); }
+  catch { return []; }
+}
+function saveAddresses(list) {
+  localStorage.setItem("sz_addresses", JSON.stringify(list));
+}
+
+/* ২(ক). Account Page-এ Saved Address Book */
+function initAddressBookAccount() {
+  const authSec = document.getElementById("authSection");
+  if (!authSec) return;
+
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  panel.id = "addressBookPanel";
+  authSec.after(panel);
+
+  const renderBook = () => {
+    const list = getSavedAddresses();
+    panel.innerHTML = `
+      <div class="section-head">
+        <h2>📍 Saved Addresses (${list.length})</h2>
+      </div>
+      <div id="savedAddrList">
+        ${list.length === 0
+          ? `<p class="muted" style="margin-bottom:14px;">No saved addresses yet. Add one below for 1-click checkout.</p>`
+          : list.map((a, i) => `
+            <div class="addr-card">
+              <div>
+                <span class="addr-tag">${escapeHtml(a.label)}</span>
+                <strong>${escapeHtml(a.name)}</strong> (${escapeHtml(a.phone)})
+                <p class="muted" style="margin-top:4px;">${escapeHtml(a.street)}, ${escapeHtml(a.city)} - ${escapeHtml(a.pin)}</p>
+              </div>
+              <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="deleteSavedAddress(${i})">Delete</button>
+            </div>
+          `).join("")}
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+      <h3 style="font-size:15px;margin-bottom:10px;">+ Add New Address</h3>
+      <form id="addAddrForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Label</label>
+            <select id="abLabel"><option>Home</option><option>Office</option><option>Other</option></select>
+          </div>
+          <div class="form-group"><label>Full Name *</label><input type="text" id="abName" required placeholder="Full name"></div>
+          <div class="form-group"><label>Phone *</label><input type="tel" id="abPhone" required pattern="[0-9]{10}" placeholder="10-digit phone"></div>
+          <div class="form-group"><label>Pincode *</label><input type="text" id="abPin" required pattern="[0-9]{6}" placeholder="6-digit pincode"></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>House / Street / Area *</label><input type="text" id="abStreet" required placeholder="Full street address"></div>
+          <div class="form-group"><label>City *</label><input type="text" id="abCity" required placeholder="e.g. Kolkata"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Address</button>
+      </form>
+    `;
+
+    document.getElementById("addAddrForm").onsubmit = (e) => {
+      e.preventDefault();
+      const updated = getSavedAddresses();
+      updated.unshift({
+        label: document.getElementById("abLabel").value,
+        name: document.getElementById("abName").value.trim(),
+        phone: document.getElementById("abPhone").value.trim(),
+        street: document.getElementById("abStreet").value.trim(),
+        city: document.getElementById("abCity").value.trim(),
+        pin: document.getElementById("abPin").value.trim()
+      });
+      saveAddresses(updated);
+      showToast("📍 Address saved!");
+      renderBook();
+    };
+  };
+
+  window.deleteSavedAddress = (i) => {
+    const updated = getSavedAddresses();
+    updated.splice(i, 1);
+    saveAddresses(updated);
+    showToast("Address deleted");
+    renderBook();
+  };
+
+  renderBook();
+}
+
+/* ২(খ). Checkout Page-এ ১ ক্লিকে সেভ করা ঠিকানা সিলেক্ট করা */
+function initAddressBookCheckout() {
+  const form = document.getElementById("checkoutForm");
+  if (!form) return;
+  const list = getSavedAddresses();
+  if (list.length === 0) return;
+
+  const firstPanel = form.querySelector(".panel");
+  if (!firstPanel) return;
+
+  const bar = document.createElement("div");
+  bar.className = "addr-picker-box";
+  bar.innerHTML = `
+    <strong style="font-size:13px;display:block;margin-bottom:8px;">📍 Quick Fill from Saved Addresses:</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${list.map((a, i) => `
+        <button type="button" class="addr-pick-btn" data-idx="${i}">
+          ${escapeHtml(a.label)}: ${escapeHtml(a.name)} (${escapeHtml(a.city)})
+        </button>
+      `).join("")}
+    </div>
+  `;
+  firstPanel.prepend(bar);
+
+  bar.querySelectorAll(".addr-pick-btn").forEach(btn => {
+    btn.onclick = () => {
+      const a = list[Number(btn.dataset.idx)];
+      document.getElementById("addrName").value = a.name;
+      document.getElementById("addrPhone").value = a.phone;
+      document.getElementById("addrStreet").value = a.street;
+      document.getElementById("addrCity").value = a.city;
+      document.getElementById("addrPin").value = a.pin;
+      showToast("✅ Address filled automatically!");
+    };
+  });
+}
+
+/* ৩. PWA Service Worker & Install App Button */
+function initPWA() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    const headerActions = document.querySelector(".header-actions");
+    if (!headerActions || document.getElementById("pwaInstallBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "pwaInstallBtn";
+    btn.className = "icon-btn";
+    btn.style.background = "#f59e0b";
+    btn.style.color = "#0f172a";
+    btn.textContent = "📲 Install";
+    btn.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") btn.remove();
+      deferredPrompt = null;
+    };
+    headerActions.prepend(btn);
+  });
+}
