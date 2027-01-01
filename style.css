@@ -955,3 +955,231 @@ body.dark-mode .variant-btn {
   display: flex;
   justify-content: center;
 }
+/* Autocomplete Menu & Voice Search */
+.voice-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 0 10px;
+  font-size: 15px;
+}
+
+.autocomplete-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+  z-index: 999;
+  display: none;
+  max-height: 340px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+
+.ac-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.ac-item:hover { background: rgba(37, 99, 235, 0.08); }
+.ac-thumb { width: 38px; height: 38px; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.ac-info { display: flex; flex-direction: column; }
+.ac-info small { color: var(--muted); font-size: 11px; }
+.ac-cat, .ac-all { font-weight: 600; color: var(--primary-light); justify-content: space-between; }
+
+/* Flash Sale Timer */
+.flash-timer {
+  background: linear-gradient(90deg, #dc2626, #f59e0b);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.timer-pill {
+  background: rgba(0,0,0,0.28);
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-weight: 800;
+}
+
+/* Price Filter Slider */
+.price-filter-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.price-filter-wrap input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--primary-light); }
+
+/* Recently Viewed Strip */
+.recent-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.recent-card {
+  min-width: 135px;
+  max-width: 135px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.recent-img { height: 85px; border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+.recent-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+
+/* Quick View & Compare Tools on Card */
+.pro-card-tools {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+
+.pro-card-tools button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  font-size: 14px;
+}
+
+/* Pro Modal (Quick View & Compare) */
+#proModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  padding: 16px;
+}
+
+#proModal.show { display: flex; }
+
+.pro-modal-box {
+  background: var(--card);
+  color: var(--text);
+  width: 100%;
+  max-width: 480px;
+  border-radius: 14px;
+  padding: 20px;
+  position: relative;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.pro-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--border);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.compare-table th, .compare-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+
+#compareFloatBtn {
+  position: fixed;
+  bottom: 82px;
+  left: 16px;
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 10px 14px;
+  border-radius: 99px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  display: none;
+  z-index: 95;
+}
+
+/* Order Tracker */
+.order-tracker {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+
+.order-tracker .step { color: var(--muted); font-weight: 600; }
+.order-tracker .step.done { color: var(--success); }
+.order-tracker .step.active { color: var(--primary-light); font-weight: 800; }
+
+/* Support Chatbot */
+#chatFloatBtn {
+  position: fixed;
+  bottom: 132px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  z-index: 95;
+}
+
+#chatBox {
+  position: fixed;
+  bottom: 184px;
+  right: 16px;
+  width: 280px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 999;
+}
+
+#chatBox.open { display: flex; }
+.chat-head { background: var(--primary); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+.chat-head button { background: transparent; color: #fff; font-size: 15px; }
+.chat-body { padding: 10px; max-height: 180px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bot-msg { background: var(--bg); padding: 8px 10px; border-radius: 8px; }
+.chat-quick { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
+.chat-quick button { flex: 1; padding: 6px; font-size: 11px; font-weight: 700; background: var(--primary-light); color: #fff; border-radius: 6px; }
