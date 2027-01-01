@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results - ShopZone Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <a href="index.html" class="logo">← Shop<span>Zone</span></a>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search phones, laptops, shoes...">
+      <button onclick="goSearchPage()">🔍</button>
+    </div>
+    <div class="header-actions">
+      <a href="wishlist.html" class="icon-btn hide-sm">❤️ <span class="badge wish-badge">0</span></a>
+      <a href="cart.html" class="icon-btn">🛒 <span class="badge cart-badge">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Search / <span id="searchBread">All</span>
+  </div>
+
+  <div class="section-head" style="flex-wrap:wrap;gap:10px;">
+    <h2 id="searchHeading">Search Results</h2>
+    <span class="muted" id="searchCount">0 items found</span>
+  </div>
+
+  <div class="product-grid" id="searchResultsGrid"></div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span class="nav-ic">🏠</span>Home</a>
+  <a href="wishlist.html"><span class="nav-ic">❤️</span>Wishlist<span class="mini-badge wish-badge">0</span></a>
+  <a href="cart.html"><span class="nav-ic">🛒</span>Cart<span class="mini-badge cart-badge">0</span></a>
+  <a href="account.html"><span class="nav-ic">👤</span>Account</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="catalog.js"></script>
+<script src="media.js"></script>
+<script src="enhancements.js"></script>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const query = (urlParams.get("q") || "").trim();
+
+  document.getElementById("searchInput").value = query;
+  document.getElementById("searchBread").textContent = query || "All Products";
+  document.getElementById("searchHeading").textContent = query ? `Results for "${query}"` : "All Products";
+  document.title = (query ? `${query} - ` : "") + "ShopZone Pro";
+
+  function goSearchPage() {
+    const val = document.getElementById("searchInput").value.trim();
+    window.location.href = `search.html?q=${encodeURIComponent(val)}`;
+  }
+
+  function renderSearchResults() {
+    const q = query.toLowerCase();
+    const wishlist = getWishlist();
+    const list = PRODUCTS.filter(p =>
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q)
+    );
+
+    document.getElementById("searchCount").textContent = `${list.length} items found`;
+    const grid = document.getElementById("searchResultsGrid");
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-box" style="grid-column:1/-1;">
+          <div class="emoji">🔍</div>
+          <h3>No results for "${escapeHtml(query)}"</h3>
+          <p class="muted" style="margin:8px 0 16px;">Try searching for Electronics, Shoes, Watch, or Gaming.</p>
+          <a href="index.html" class="btn btn-primary">Back to Home</a>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(p => {
+      const off = calcDiscount(p.price, p.mrp);
+      const isWished = wishlist.includes(p.id);
+      return `
+        <div class="product-card">
+          <span class="discount-tag">${off}% OFF</span>
+          <button class="wish-icon" onclick="toggleWishlist(${p.id}); this.textContent = getWishlist().includes(${p.id}) ? '❤️' : '🤍';">${isWished ? "❤️" : "🤍"}</button>
+          <a href="product.html?id=${p.id}" class="product-thumb" style="background:${p.bg}">${p.image}</a>
+          <div class="product-body">
+            <span class="brand-label">${p.brand}</span>
+            <a href="product.html?id=${p.id}" class="product-title">${p.name}</a>
+            <span class="rating-pill">${p.rating} ★</span>
+            <div class="price-row">
+              <span class="price-now">${formatINR(p.price)}</span>
+              <span class="price-mrp">${formatINR(p.mrp)}</span>
+            </div>
+            <div class="card-actions">
+              <a href="product.html?id=${p.id}" class="btn btn-outline" style="padding:9px 10px;font-size:12px;">Details</a>
+              <button class="btn btn-primary" style="flex:1;padding:9px 10px;font-size:12px;" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  renderSearchResults();
+</script>
+</body>
+</html>
