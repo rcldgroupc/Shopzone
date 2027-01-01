@@ -1,4 +1,4 @@
-// ShopZone Pro - All-in-One Pro Enhancements (Autocomplete + 10 Features)
+// ShopZone Pro - All-in-One Pro Enhancements (Real Image Carousel + Autocomplete + Address Book + PWA)
 
 let compareList = JSON.parse(localStorage.getItem("sz_compare") || "[]");
 
@@ -16,6 +16,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initOrderTracker();
   initSupportChat();
   initLuckyCouponBar();
+  initHeroCarousel();
+  initAddressBookAccount();
+  initAddressBookCheckout();
+  initPWA();
 });
 
 /* ১. ডাইনামিক ৯টি ক্যাটাগরি পিল */
@@ -236,14 +240,12 @@ function initQuickViewAndCompare() {
   modal.addEventListener("click", (e) => { if (e.target === modal) closeProModal(); });
   document.body.appendChild(modal);
 
-  // Compare Floating Bar
   const cmpBar = document.createElement("button");
   cmpBar.id = "compareFloatBtn";
   cmpBar.onclick = openCompareModal;
   document.body.appendChild(cmpBar);
   updateCompareBtn();
 
-  // কার্ডগুলোতে Quick View ও Compare বাটন বসানো (MutationObserver দিয়ে)
   const attachBtns = () => {
     document.querySelectorAll(".product-card").forEach(card => {
       if (card.querySelector(".pro-card-tools")) return;
@@ -399,18 +401,8 @@ function initLuckyCouponBar() {
     showToast("🎁 Coupon 'SHOP10' copied! Use it in Cart.");
   };
 }
-/* =========================================================
-   NEW PRO FEATURES: HERO CAROUSEL + ADDRESS BOOK + PWA
-   ========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-  initHeroCarousel();
-  initAddressBookAccount();
-  initAddressBookCheckout();
-  initPWA();
-});
-
-/* ১. Hero Banner Carousel (index.html) */
+/* ১৪. Hero Banner Carousel with Real Background Images (index.html) */
 function initHeroCarousel() {
   const hero = document.querySelector(".hero");
   if (!hero) return;
@@ -423,7 +415,7 @@ function initHeroCarousel() {
       btn: "Explore Deals →",
       link: "#catalog",
       emoji: "🛍️",
-      bg: "linear-gradient(135deg, #133b72 0%, #2563eb 100%)"
+      bg: "linear-gradient(135deg, rgba(19, 59, 114, 0.82), rgba(37, 99, 235, 0.65)), url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80')"
     },
     {
       tag: "🎧 TECH & GAMING FEST",
@@ -432,7 +424,7 @@ function initHeroCarousel() {
       btn: "Shop Electronics →",
       link: "search.html?q=Electronics",
       emoji: "🎮",
-      bg: "linear-gradient(135deg, #312e81 0%, #7c3aed 100%)"
+      bg: "linear-gradient(135deg, rgba(30, 27, 75, 0.85), rgba(109, 40, 217, 0.65)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80')"
     },
     {
       tag: "👟 FASHION & FOOTWEAR",
@@ -441,7 +433,7 @@ function initHeroCarousel() {
       btn: "Shop Fashion →",
       link: "search.html?q=Fashion",
       emoji: "👟",
-      bg: "linear-gradient(135deg, #065f46 0%, #10b981 100%)"
+      bg: "linear-gradient(135deg, rgba(6, 78, 59, 0.82), rgba(16, 185, 129, 0.60)), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80')"
     }
   ];
 
@@ -450,7 +442,10 @@ function initHeroCarousel() {
 
   const renderSlide = () => {
     const s = slides[idx];
-    hero.style.background = s.bg;
+    hero.style.backgroundImage = s.bg;
+    hero.style.backgroundSize = "cover";
+    hero.style.backgroundPosition = "center";
+
     hero.innerHTML = `
       <div class="hero-slide-content">
         <span class="hero-tag">${s.tag}</span>
@@ -480,7 +475,7 @@ function initHeroCarousel() {
   }, 4500);
 }
 
-/* ২. Saved Address Book Helper */
+/* ১৫. Saved Address Book Helper */
 function getSavedAddresses() {
   try { return JSON.parse(localStorage.getItem("sz_addresses") || "[]"); }
   catch { return []; }
@@ -489,7 +484,7 @@ function saveAddresses(list) {
   localStorage.setItem("sz_addresses", JSON.stringify(list));
 }
 
-/* ২(ক). Account Page-এ Saved Address Book */
+/* ১৫(ক). Account Page-এ Saved Address Book */
 function initAddressBookAccount() {
   const authSec = document.getElementById("authSection");
   if (!authSec) return;
@@ -513,123 +508,4 @@ function initAddressBookAccount() {
               <div>
                 <span class="addr-tag">${escapeHtml(a.label)}</span>
                 <strong>${escapeHtml(a.name)}</strong> (${escapeHtml(a.phone)})
-                <p class="muted" style="margin-top:4px;">${escapeHtml(a.street)}, ${escapeHtml(a.city)} - ${escapeHtml(a.pin)}</p>
-              </div>
-              <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="deleteSavedAddress(${i})">Delete</button>
-            </div>
-          `).join("")}
-      </div>
-      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
-      <h3 style="font-size:15px;margin-bottom:10px;">+ Add New Address</h3>
-      <form id="addAddrForm">
-        <div class="form-grid">
-          <div class="form-group"><label>Label</label>
-            <select id="abLabel"><option>Home</option><option>Office</option><option>Other</option></select>
-          </div>
-          <div class="form-group"><label>Full Name *</label><input type="text" id="abName" required placeholder="Full name"></div>
-          <div class="form-group"><label>Phone *</label><input type="tel" id="abPhone" required pattern="[0-9]{10}" placeholder="10-digit phone"></div>
-          <div class="form-group"><label>Pincode *</label><input type="text" id="abPin" required pattern="[0-9]{6}" placeholder="6-digit pincode"></div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group"><label>House / Street / Area *</label><input type="text" id="abStreet" required placeholder="Full street address"></div>
-          <div class="form-group"><label>City *</label><input type="text" id="abCity" required placeholder="e.g. Kolkata"></div>
-        </div>
-        <button type="submit" class="btn btn-primary">Save Address</button>
-      </form>
-    `;
-
-    document.getElementById("addAddrForm").onsubmit = (e) => {
-      e.preventDefault();
-      const updated = getSavedAddresses();
-      updated.unshift({
-        label: document.getElementById("abLabel").value,
-        name: document.getElementById("abName").value.trim(),
-        phone: document.getElementById("abPhone").value.trim(),
-        street: document.getElementById("abStreet").value.trim(),
-        city: document.getElementById("abCity").value.trim(),
-        pin: document.getElementById("abPin").value.trim()
-      });
-      saveAddresses(updated);
-      showToast("📍 Address saved!");
-      renderBook();
-    };
-  };
-
-  window.deleteSavedAddress = (i) => {
-    const updated = getSavedAddresses();
-    updated.splice(i, 1);
-    saveAddresses(updated);
-    showToast("Address deleted");
-    renderBook();
-  };
-
-  renderBook();
-}
-
-/* ২(খ). Checkout Page-এ ১ ক্লিকে সেভ করা ঠিকানা সিলেক্ট করা */
-function initAddressBookCheckout() {
-  const form = document.getElementById("checkoutForm");
-  if (!form) return;
-  const list = getSavedAddresses();
-  if (list.length === 0) return;
-
-  const firstPanel = form.querySelector(".panel");
-  if (!firstPanel) return;
-
-  const bar = document.createElement("div");
-  bar.className = "addr-picker-box";
-  bar.innerHTML = `
-    <strong style="font-size:13px;display:block;margin-bottom:8px;">📍 Quick Fill from Saved Addresses:</strong>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      ${list.map((a, i) => `
-        <button type="button" class="addr-pick-btn" data-idx="${i}">
-          ${escapeHtml(a.label)}: ${escapeHtml(a.name)} (${escapeHtml(a.city)})
-        </button>
-      `).join("")}
-    </div>
-  `;
-  firstPanel.prepend(bar);
-
-  bar.querySelectorAll(".addr-pick-btn").forEach(btn => {
-    btn.onclick = () => {
-      const a = list[Number(btn.dataset.idx)];
-      document.getElementById("addrName").value = a.name;
-      document.getElementById("addrPhone").value = a.phone;
-      document.getElementById("addrStreet").value = a.street;
-      document.getElementById("addrCity").value = a.city;
-      document.getElementById("addrPin").value = a.pin;
-      showToast("✅ Address filled automatically!");
-    };
-  });
-}
-
-/* ৩. PWA Service Worker & Install App Button */
-function initPWA() {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-
-  let deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-
-    const headerActions = document.querySelector(".header-actions");
-    if (!headerActions || document.getElementById("pwaInstallBtn")) return;
-
-    const btn = document.createElement("button");
-    btn.id = "pwaInstallBtn";
-    btn.className = "icon-btn";
-    btn.style.background = "#f59e0b";
-    btn.style.color = "#0f172a";
-    btn.textContent = "📲 Install";
-    btn.onclick = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") btn.remove();
-      deferredPrompt = null;
-    };
-    headerActions.prepend(btn);
-  });
-}
+                <p class="muted" style="margin-top:4px;"
