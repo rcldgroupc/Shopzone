@@ -852,3 +852,106 @@ button:active {
   vertical-align: middle;
   margin-right: 6px;
 }
+/* রিভিউয়ের ৩টি ছবির গ্যালারি */
+.review-photos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.review-photos img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+  transition: transform 0.2s;
+}
+
+.review-photos img:hover {
+  transform: scale(1.06);
+}
+
+/* ছবির ফুল-স্ক্রিন জুম (Lightbox) */
+#imgLightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+#imgLightbox.show {
+  display: flex;
+}
+
+#imgLightbox img {
+  max-width: 95%;
+  max-height: 85vh;
+  border-radius: 12px;
+}
+
+.lb-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* Back to Top বাটন */
+#backToTop {
+  position: fixed;
+  bottom: 82px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  z-index: 95;
+}
+
+#backToTop.show {
+  display: flex;
+}
+
+/* Dark Mode */
+body.dark-mode {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: #334155;
+  background: #0f172a !important;
+}
+
+body.dark-mode .panel,
+body.dark-mode .detail-layout,
+body.dark-mode .empty-box,
+body.dark-mode .bottom-nav,
+body.dark-mode .cat-pill,
+body.dark-mode .sort-select,
+body.dark-mode .btn-outline,
+body.dark-mode .variant-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+}
+.detail-visual span {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
