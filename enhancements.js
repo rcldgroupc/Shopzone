@@ -1,4 +1,4 @@
-// ShopZone Pro - All-in-One Pro Enhancements (Real Image Carousel + Autocomplete + Address Book + PWA)
+// ShopZone Pro - All-in-One Pro Enhancements (Autocomplete + 10 Features)
 
 let compareList = JSON.parse(localStorage.getItem("sz_compare") || "[]");
 
@@ -16,10 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initOrderTracker();
   initSupportChat();
   initLuckyCouponBar();
-  initHeroCarousel();
-  initAddressBookAccount();
-  initAddressBookCheckout();
-  initPWA();
 });
 
 /* ১. ডাইনামিক ৯টি ক্যাটাগরি পিল */
@@ -240,12 +236,14 @@ function initQuickViewAndCompare() {
   modal.addEventListener("click", (e) => { if (e.target === modal) closeProModal(); });
   document.body.appendChild(modal);
 
+  // Compare Floating Bar
   const cmpBar = document.createElement("button");
   cmpBar.id = "compareFloatBtn";
   cmpBar.onclick = openCompareModal;
   document.body.appendChild(cmpBar);
   updateCompareBtn();
 
+  // কার্ডগুলোতে Quick View ও Compare বাটন বসানো (MutationObserver দিয়ে)
   const attachBtns = () => {
     document.querySelectorAll(".product-card").forEach(card => {
       if (card.querySelector(".pro-card-tools")) return;
@@ -401,8 +399,18 @@ function initLuckyCouponBar() {
     showToast("🎁 Coupon 'SHOP10' copied! Use it in Cart.");
   };
 }
+/* =========================================================
+   NEW PRO FEATURES: HERO CAROUSEL + ADDRESS BOOK + PWA
+   ========================================================= */
 
-/* ১৪. Hero Banner Carousel with Real Background Images (index.html) */
+document.addEventListener("DOMContentLoaded", () => {
+  initHeroCarousel();
+  initAddressBookAccount();
+  initAddressBookCheckout();
+  initPWA();
+});
+
+/* ১. Hero Banner Carousel (index.html) */
 function initHeroCarousel() {
   const hero = document.querySelector(".hero");
   if (!hero) return;
@@ -415,7 +423,7 @@ function initHeroCarousel() {
       btn: "Explore Deals →",
       link: "#catalog",
       emoji: "🛍️",
-      bg: "linear-gradient(135deg, rgba(19, 59, 114, 0.82), rgba(37, 99, 235, 0.65)), url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80')"
+      bg: "linear-gradient(135deg, #133b72 0%, #2563eb 100%)"
     },
     {
       tag: "🎧 TECH & GAMING FEST",
@@ -424,7 +432,7 @@ function initHeroCarousel() {
       btn: "Shop Electronics →",
       link: "search.html?q=Electronics",
       emoji: "🎮",
-      bg: "linear-gradient(135deg, rgba(30, 27, 75, 0.85), rgba(109, 40, 217, 0.65)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80')"
+      bg: "linear-gradient(135deg, #312e81 0%, #7c3aed 100%)"
     },
     {
       tag: "👟 FASHION & FOOTWEAR",
@@ -433,7 +441,7 @@ function initHeroCarousel() {
       btn: "Shop Fashion →",
       link: "search.html?q=Fashion",
       emoji: "👟",
-      bg: "linear-gradient(135deg, rgba(6, 78, 59, 0.82), rgba(16, 185, 129, 0.60)), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80')"
+      bg: "linear-gradient(135deg, #065f46 0%, #10b981 100%)"
     }
   ];
 
@@ -442,10 +450,7 @@ function initHeroCarousel() {
 
   const renderSlide = () => {
     const s = slides[idx];
-    hero.style.backgroundImage = s.bg;
-    hero.style.backgroundSize = "cover";
-    hero.style.backgroundPosition = "center";
-
+    hero.style.background = s.bg;
     hero.innerHTML = `
       <div class="hero-slide-content">
         <span class="hero-tag">${s.tag}</span>
@@ -475,7 +480,7 @@ function initHeroCarousel() {
   }, 4500);
 }
 
-/* ১৫. Saved Address Book Helper */
+/* ২. Saved Address Book Helper */
 function getSavedAddresses() {
   try { return JSON.parse(localStorage.getItem("sz_addresses") || "[]"); }
   catch { return []; }
@@ -484,7 +489,7 @@ function saveAddresses(list) {
   localStorage.setItem("sz_addresses", JSON.stringify(list));
 }
 
-/* ১৫(ক). Account Page-এ Saved Address Book */
+/* ২(ক). Account Page-এ Saved Address Book */
 function initAddressBookAccount() {
   const authSec = document.getElementById("authSection");
   if (!authSec) return;
@@ -508,4 +513,6 @@ function initAddressBookAccount() {
               <div>
                 <span class="addr-tag">${escapeHtml(a.label)}</span>
                 <strong>${escapeHtml(a.name)}</strong> (${escapeHtml(a.phone)})
-                <p class="muted" style="margin-top:4px;"
+                <p class="muted" style="margin-top:4px;">${escapeHtml(a.street)}, ${escapeHtml(a.city)} - ${escapeHtml(a.pin)}</p>
+              </div>
+              <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclic
