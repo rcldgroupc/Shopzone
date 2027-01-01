@@ -1183,3 +1183,47 @@ body.dark-mode .variant-btn {
 .bot-msg { background: var(--bg); padding: 8px 10px; border-radius: 8px; }
 .chat-quick { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
 .chat-quick button { flex: 1; padding: 6px; font-size: 11px; font-weight: 700; background: var(--primary-light); color: #fff; border-radius: 6px; }
+/* Search Autocomplete Fix for All Browsers */
+.header {
+  z-index: 9999 !important;
+  overflow: visible !important;
+}
+
+.search-box {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.search-box input {
+  border-radius: 8px 0 0 8px;
+}
+
+.search-box button:last-of-type {
+  border-radius: 0 8px 8px 0;
+}
+
+.autocomplete-menu {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  z-index: 10000 !important;
+  text-align: left !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.dark-mode .autocomplete-menu {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+.ac-thumb img {
+  width: 38px !important;
+  height: 38px !important;
+  object-fit: cover !important;
+  border-radius: 6px !important;
+  display: block !important;
+}
