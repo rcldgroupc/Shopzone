@@ -1,4 +1,4 @@
-// ShopZone Pro - discovery.js (Multi-Image 3-Photo Gallery + Interactive Zoom)
+// ShopZone Pro - discovery.js (Updated: Instant 3-Image Gallery + Zoom)
 
 (function () {
   function dgEsc(str) {
@@ -11,33 +11,62 @@
       .replace(/'/g, "&#39;");
   }
 
+  function getActiveProduct() {
+    if (typeof product !== "undefined" && product) return product;
+    if (typeof getProductById === "function") {
+      var id = new URLSearchParams(window.location.search).get("id") || 1;
+      return getProductById(id);
+    }
+    return null;
+  }
+
   function getGalleryImages(p) {
     var imgs = [];
-    // ১. মূল প্রোডাক্ট ইমেজের src বের করা
+
+    function pushUnique(url) {
+      if (url && typeof url === "string" && imgs.indexOf(url) === -1) {
+        imgs.push(url);
+      }
+    }
+
+    // ১. মূল প্রোডাক্টের ছবি
     var tmp = document.createElement("div");
     tmp.innerHTML = p.image || "";
     var mainEl = tmp.querySelector("img");
     if (mainEl && mainEl.getAttribute("src")) {
-      imgs.push(mainEl.getAttribute("src"));
+      pushUnique(mainEl.getAttribute("src"));
     }
 
-    // ২. রিভিউয়ের ৩টি ছবির লিংক নেওয়া
-    if (p.defaultReviews && p.defaultReviews.length && p.defaultReviews[0].images) {
-      for (var r = 0; r < p.defaultReviews[0].images.length; r++) {
-        var u = p.defaultReviews[0].images[r];
-        if (u && imgs.indexOf(u) === -1) imgs.push(u);
+    // ২. সব রিভিউ থেকে ছবি সংগ্রহ (getProductReviews + defaultReviews)
+    if (typeof getProductReviews === "function") {
+      var allRevs = getProductReviews(p.id) || [];
+      for (var a = 0; a < allRevs.length; a++) {
+        if (allRevs[a].images && allRevs[a].images.length) {
+          for (var b = 0; b < allRevs[a].images.length; b++) {
+            pushUnique(allRevs[a].images[b]);
+          }
+        }
+      }
+    }
+    if (p.defaultReviews && p.defaultReviews.length) {
+      for (var r = 0; r < p.defaultReviews.length; r++) {
+        if (p.defaultReviews[r].images && p.defaultReviews[r].images.length) {
+          for (var c = 0; c < p.defaultReviews[r].images.length; c++) {
+            pushUnique(p.defaultReviews[r].images[c]);
+          }
+        }
       }
     }
 
-    // ৩. ৩টি পূর্ণ না হলে একই ক্যাটাগরির বাকি ছবি নেওয়া
+    // ৩. ৩টি পূর্ণ না হলে CATALOG_SECTIONS থেকে একই ক্যাটাগরির ছবি নেওয়া
     if (imgs.length < 3 && typeof CATALOG_SECTIONS !== "undefined") {
+      var targetCat = String(p.category || "").trim().toLowerCase();
       for (var i = 0; i < CATALOG_SECTIONS.length; i++) {
-        if (CATALOG_SECTIONS[i].category === p.category) {
+        var secCat = String(CATALOG_SECTIONS[i].category || "").trim().toLowerCase();
+        if (secCat === targetCat) {
           var secImgs = CATALOG_SECTIONS[i].images || [];
           for (var j = 0; j < secImgs.length; j++) {
-            if (secImgs[j] && imgs.indexOf(secImgs[j]) === -1) {
-              imgs.push(secImgs[j]);
-            }
+            pushUnique(secImgs[j]);
           }
           break;
         }
@@ -68,11 +97,13 @@
   }
 
   function initProductGalleryZoom() {
-    if (typeof product === "undefined") return;
+    var activeProduct = getActiveProduct();
+    if (!activeProduct) return;
+
     var visualBox = document.getElementById("visualBox");
     if (!visualBox || visualBox.querySelector(".sz-gallery-wrap")) return;
 
-    var images = getGalleryImages(product);
+    var images = getGalleryImages(activeProduct);
     if (!images.length) return;
 
     var currentIdx = 0;
@@ -84,15 +115,18 @@
       canHover = false;
     }
 
-    // পুরোনো সিঙ্গেল ইমেজ র‍্যাপারটি সরিয়ে নতুন গ্যালারি বসানো
-    var oldImgWrap = null;
-    for (var i = 0; i < visualBox.children.length; i++) {
-      if (visualBox.children[i].querySelector("img")) {
-        oldImgWrap = visualBox.children[i];
-        break;
+    // পুরোনো সিঙ্গেল ইমেজ র‍্যাপারটি (badge ও variantLabel বাদে) সরিয়ে নেওয়া
+    var children = Array.prototype.slice.call(visualBox.children);
+    for (var i = 0; i < children.length; i++) {
+      var child = children[i];
+      if (
+        !child.classList.contains("discount-tag") &&
+        child.id !== "variantLabel" &&
+        !child.classList.contains("sz-gallery-wrap")
+      ) {
+        child.remove();
       }
     }
-    if (oldImgWrap) oldImgWrap.remove();
 
     var wrap = document.createElement("div");
     wrap.className = "sz-gallery-wrap";
@@ -101,13 +135,13 @@
     for (var t = 0; t < images.length; t++) {
       thumbsHtml +=
         '<button type="button" class="sz-thumb-btn' + (t === 0 ? " active" : "") + '" data-idx="' + t + '" aria-label="View image ' + (t + 1) + '">' +
-          '<img src="' + dgEsc(images[t]) + '" alt="Thumbnail ' + (t + 1) + '" loading="lazy">' +
+          '<img src="' + dgEsc(images[t]) + '" alt="Thumbnail ' + (t + 1) + '">' +
         '</button>';
     }
 
     wrap.innerHTML =
       '<div class="sz-gallery-stage" id="szGalleryStage">' +
-        '<img src="' + dgEsc(images[0]) + '" alt="' + dgEsc(product.name) + '" class="sz-main-img" id="szMainImg">' +
+        '<img src="' + dgEsc(images[0]) + '" alt="' + dgEsc(activeProduct.name) + '" class="sz-main-img" id="szMainImg">' +
         '<button type="button" class="sz-gal-arrow prev" aria-label="Previous image">‹</button>' +
         '<button type="button" class="sz-gal-arrow next" aria-label="Next image">›</button>' +
         '<button type="button" class="sz-zoom-fs-btn" title="Full Screen Zoom">🔍</button>' +
@@ -156,7 +190,6 @@
       mainImg.style.transformOrigin = xPct + "% " + yPct + "%";
     }
 
-    // থাম্বনেইল ক্লিক
     for (var b = 0; b < thumbBtns.length; b++) {
       thumbBtns[b].addEventListener("click", function (e) {
         e.stopPropagation();
@@ -164,7 +197,6 @@
       });
     }
 
-    // আগের / পরের অ্যারো
     wrap.querySelector(".sz-gal-arrow.prev").addEventListener("click", function (e) {
       e.stopPropagation();
       setActiveImage(currentIdx - 1);
@@ -174,13 +206,11 @@
       setActiveImage(currentIdx + 1);
     });
 
-    // ফুল-স্ক্রিন জুম বাটন
     wrap.querySelector(".sz-zoom-fs-btn").addEventListener("click", function (e) {
       e.stopPropagation();
       openFullscreen(images[currentIdx]);
     });
 
-    // ক্লিক / ট্যাপ করে জুম টগল
     stage.addEventListener("click", function (e) {
       if (isZoomed) {
         resetZoom();
@@ -192,7 +222,6 @@
       }
     });
 
-    // ডেস্কটপ মাউস হোভার জুম ও প্যান
     if (canHover) {
       stage.addEventListener("mousemove", function (e) {
         updateOrigin(e.clientX, e.clientY);
@@ -206,7 +235,6 @@
       });
     }
 
-    // মোবাইল টাচ প্যান (শুধু জুম অন থাকা অবস্থায়)
     stage.addEventListener("touchmove", function (e) {
       if (!isZoomed || !e.touches || !e.touches.length) return;
       e.preventDefault();
@@ -214,11 +242,14 @@
     }, { passive: false });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function safeInit() {
     try {
       initProductGalleryZoom();
     } catch (err) {
       console.warn("Gallery error:", err);
     }
-  });
+  }
+
+  document.addEventListener("DOMContentLoaded", safeInit);
+  window.addEventListener("load", safeInit);
 })();
