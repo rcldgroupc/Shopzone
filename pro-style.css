@@ -61,7 +61,74 @@
   transform: translateY(-50%);
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius/* ===== Multi-Image 3-Photo Gallery Visibility Fix ===== */
+.detail-visual {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 14px !important;
+  overflow: visible !important;
+}
+
+.detail-visual .discount-tag {
+  z-index: 5 !important;
+}
+
+.sz-gallery-wrap {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.sz-gallery-stage {
+  position: relative !important;
+  width: 100% !important;
+  height: 280px !important;
+  flex-shrink: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.sz-thumb-row {
+  display: flex !important;
+  gap: 10px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+  margin-top: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+.sz-thumb-btn {
+  display: block !important;
+  width: 68px !important;
+  height: 68px !important;
+  padding: 2px !important;
+  border-radius: 10px !important;
+  border: 2px solid var(--border, #cbd5e1) !important;
+  background: var(--card, #ffffff) !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+}
+
+.sz-thumb-btn img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 7px !important;
+}
+: 50%;
   background: rgba(15, 23, 42, 0.65);
   color: #fff;
   font-size: 20px;
